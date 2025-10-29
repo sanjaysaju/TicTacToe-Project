@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+    
+</head>
+<body>
+    <h1>Tic Tac Toe</h1>
+    <div class="container">
+        <div data-index="0" class="box"></div>
+        <div data-index="1" class="box"></div>
+        <div data-index="2" class="box"></div>
+        <div data-index="3" class="box"></div>
+        <div data-index="4" class="box"></div>
+        <div data-index="5" class="box"></div>
+        <div data-index="6" class="box"></div>
+        <div data-index="7" class="box"></div>
+        <div data-index="8" class="box"></div>
+    </div>
+    <div class="status">Play Now</div>
+    <button id="restart">Restart Game</button>
+   
+    
+</body>
+</html>
+
+<script>
+    const boxes = document.querySelectorAll(".box");
+const statusTxt = document.querySelector(".status");
+const resetBtn = document.querySelector("#restart");
+
+// Use proper HTML tag strings for images
+const x = "<img src='x.png' alt='X' class='x-mark'>";
+const o = "<img src='o.png' alt='O' class='o-mark'>";
+
+
+const winningCombinations = [
+  [0,1,2],
+  [3,4,5],
+  [6,7,8],
+  [0,3,6],
+  [1,4,7],
+  [2,5,8],
+  [0,4,8],
+  [2,4,6]
+];
+
+let board = ["", "", "", "", "", "", "", "", ""];
+let currentPlayer = x;
+let isGameActive = true;
+
+init();
+
+function init(){
+  boxes.forEach((box, index) => {
+    box.addEventListener("click", () => boxClick(box, index));
+  });
+  resetBtn.addEventListener("click", restartGame);
+  statusTxt.textContent = `Player X's turn`;
+}
+
+function boxClick(box, index){
+  if(board[index] !== "" || !isGameActive) return;
+  updateBox(box, index);
+  checkWinner();
+}
+
+function updateBox(box, index){
+  board[index] = currentPlayer;
+  box.innerHTML = currentPlayer;
+}
+
+function changePlayer(){
+  currentPlayer = currentPlayer === x ? o : x;
+  const playerText = currentPlayer === x ? "Player X" : "Player O";
+  statusTxt.textContent = `${playerText}'s turn`;
+}
+
+function checkWinner(){
+  let isWon = false;
+
+  for (let i = 0; i < winningCombinations.length; i++){
+    const [a, b, c] = winningCombinations[i];
+    if (board[a] === "" || board[b] === "" || board[c] === "") continue;
+
+    if (board[a] === board[b] && board[b] === board[c]){
+      isWon = true;
+      highlightWinner(a, b, c);
+      break;
+    }
+  }
+
+  if (isWon){
+    const winner = currentPlayer === x ? "Player X" : "Player O";
+    statusTxt.textContent = `${winner} wins!`;
+    isGameActive = false;
+  } 
+  else if (!board.includes("")){
+    statusTxt.textContent = `It's a draw!`;
+    isGameActive = false;
+  } 
+  else {
+    changePlayer();
+  }
+}
+
+function highlightWinner(a, b, c){
+  boxes[a].style.backgroundColor = "#4CAF50";
+  boxes[b].style.backgroundColor = "#4CAF50";
+  boxes[c].style.backgroundColor = "#4CAF50";
+}
+
+function restartGame(){
+  board = ["", "", "", "", "", "", "", "", ""];
+  isGameActive = true;
+  currentPlayer = x;
+  boxes.forEach(box => {
+    box.innerHTML = "";
+    box.style.backgroundColor = "";
+  });
+  statusTxt.textContent = `Player X's turn`;
+}
+
+</script>
